@@ -26,6 +26,25 @@ GradientDrawable box(int c,int r){GradientDrawable g=new GradientDrawable();g.se
 GradientDrawable grad(int a,int b,int r){GradientDrawable g=new GradientDrawable(GradientDrawable.Orientation.TL_BR,new int[]{a,b});g.setCornerRadius(dp(r));return g;}
 TextView text(String s,int z,int c,boolean b){TextView t=new TextView(this);t.setText(s);t.setTextSize(z);t.setTextColor(c);if(b)t.setTypeface(null,Typeface.BOLD);return t;}
 String mb(long s){return s>=1073741824?String.format(Locale.US,"%.2f GB",s/1073741824.0):String.format(Locale.US,"%.1f MB",s/1048576.0);}
+FrameLayout boltView(int size,int textSize){
+FrameLayout f=new FrameLayout(this);
+TextView ring=text("✦",16,Color.rgb(250,204,21),true);ring.setGravity(Gravity.TOP|Gravity.CENTER_HORIZONTAL);
+ring.setBackground(circle(Color.TRANSPARENT,Color.argb(160,250,204,21),2));
+f.addView(ring,new FrameLayout.LayoutParams(-1,-1));
+TextView core=text("⚡",textSize,Color.rgb(250,204,21),true);core.setGravity(Gravity.CENTER);
+core.setBackground(grad(Color.rgb(37,99,235),Color.rgb(76,29,149),60));
+int pad=dp(8);FrameLayout.LayoutParams cp=new FrameLayout.LayoutParams(-1,-1);cp.setMargins(pad,pad,pad,pad);
+f.addView(core,cp);
+TextView gloss=new TextView(this);
+gloss.setBackground(grad(Color.argb(150,255,255,255),Color.argb(0,255,255,255),60));
+FrameLayout.LayoutParams gp=new FrameLayout.LayoutParams(-1,dp(size/2));
+gp.setMargins(dp(16),dp(12),dp(16),0);f.addView(gloss,gp);
+RotateAnimation spin=new RotateAnimation(0,360,Animation.RELATIVE_TO_SELF,0.5f,Animation.RELATIVE_TO_SELF,0.5f);
+spin.setDuration(2600);spin.setRepeatCount(Animation.INFINITE);spin.setInterpolator(new LinearInterpolator());
+ring.startAnimation(spin);
+AlphaAnimation shine=new AlphaAnimation(0.7f,1f);shine.setDuration(900);
+shine.setRepeatMode(Animation.REVERSE);shine.setRepeatCount(Animation.INFINITE);
+core.startAnimation(shine);return f;}
 protected void onCreate(Bundle b){super.onCreate(b);
 for(ApplicationInfo a:getPackageManager().getInstalledApplications(0)){
 if(getPackageManager().getLaunchIntentForPackage(a.packageName)!=null){
@@ -36,16 +55,17 @@ root=new LinearLayout(this);root.setOrientation(LinearLayout.VERTICAL);root.setB
 void toast(String s){runOnUiThread(()->Toast.makeText(this,s,Toast.LENGTH_LONG).show());}
 long selSize(){long s=0;for(Item i:all)if(sel.contains(i.pkg))s+=i.size;return s;}
 void updateSel(){if(selText!=null)selText.setText(sel.size()==0?shown.size()+"  ":sel.size()+" selected • "+mb(selSize())+"  ");}
-LinearLayout navBar(String active){LinearLayout nav=new LinearLayout(this);nav.setPadding(dp(6),dp(8),dp(6),dp(6));
-GradientDrawable bg=box(Color.WHITE,0);bg.setStroke(dp(1),Color.rgb(243,244,246));nav.setBackground(bg);
+LinearLayout navBar(String active){LinearLayout nav=new LinearLayout(this);nav.setPadding(dp(6),dp(8),dp(6),dp(8));
+GradientDrawable bg=box(Color.WHITE,24);bg.setStroke(dp(1),Color.rgb(229,231,235));nav.setBackground(bg);nav.setElevation(dp(6));
 String[][] n={{"⌂","Home"},{"▦","Files"},{"⇅","Transfer"},{"⚙","Settings"}};
 for(String[] s:n){boolean on=s[1].equals(active);
 LinearLayout item=new LinearLayout(this);item.setOrientation(LinearLayout.VERTICAL);item.setGravity(Gravity.CENTER);
-item.setPadding(0,dp(6),0,dp(6));if(on)item.setBackground(box(Color.rgb(239,246,255),14));
+item.setPadding(0,dp(6),0,dp(6));if(on)item.setBackground(box(Color.rgb(239,246,255),18));
 TextView ic=text(s[0],20,on?Color.rgb(37,99,235):Color.rgb(107,114,128),true);ic.setGravity(Gravity.CENTER);item.addView(ic);
 TextView lb=text(s[1],11,on?Color.rgb(37,99,235):Color.rgb(107,114,128),on);lb.setGravity(Gravity.CENTER);item.addView(lb);
 item.setOnClickListener(v->{if(s[1].equals("Home"))showHome();else if(s[1].equals("Files"))showFiles();else if(s[1].equals("Transfer"))showConnect();else showSettings();});
-LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1f);p.setMargins(dp(4),0,dp(4),0);nav.addView(item,p);}return nav;}
+LinearLayout.LayoutParams p=new LinearLayout.LayoutParams(0,-2,1f);p.setMargins(dp(4),0,dp(4),0);nav.addView(item,p);}
+LinearLayout.LayoutParams np=new LinearLayout.LayoutParams(-1,-2);np.setMargins(dp(2),dp(8),dp(2),dp(12));nav.setLayoutParams(np);return nav;}
 void showHome(){root.removeAllViews();root.setPadding(dp(18),dp(20),dp(18),0);
 LinearLayout head=new LinearLayout(this);head.setGravity(Gravity.CENTER_VERTICAL);
 ImageView logo=new ImageView(this);logo.setImageResource(R.drawable.logo);
@@ -88,9 +108,8 @@ public void onTextChanged(CharSequence s,int a,int b,int c){shown.clear();
 for(Item i:all)if(i.name.toLowerCase().contains(s.toString().toLowerCase()))shown.add(i);
 adapter.notifyDataSetChanged();updateSel();}
 public void afterTextChanged(Editable s){}});
-Button bolt=new Button(this);bolt.setText("⚡");bolt.setTextSize(30);bolt.setTextColor(Color.rgb(250,204,21));
-bolt.setBackground(grad(Color.rgb(30,58,138),Color.rgb(76,29,149),60));
-LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(76),dp(76));bp.gravity=Gravity.CENTER_HORIZONTAL;bp.setMargins(0,dp(2),0,dp(4));
+FrameLayout bolt=boltView(92,30);
+LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(92),dp(92));bp.gravity=Gravity.CENTER_HORIZONTAL;bp.setMargins(0,dp(2),0,dp(4));
 root.addView(bolt,bp);
 TextView label=text("Lightning Connect",15,Color.BLACK,true);label.setGravity(Gravity.CENTER);root.addView(label);
 TextView sub=text("Tap to connect & send",11,Color.GRAY,false);sub.setGravity(Gravity.CENTER);sub.setPadding(0,0,0,dp(8));root.addView(sub);
@@ -156,9 +175,8 @@ LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
 TextView back=text("←",22,Color.BLACK,true);back.setOnClickListener(v->showHome());top.addView(back);
 TextView t=text("Lightning Connect",18,Color.BLACK,true);t.setGravity(Gravity.CENTER);
 top.addView(t,new LinearLayout.LayoutParams(0,-2,1f));top.addView(text("ⓘ",18,Color.GRAY,false));root.addView(top);
-Button glow=new Button(this);glow.setText("⚡");glow.setTextSize(28);glow.setTextColor(Color.rgb(250,204,21));
-glow.setBackground(grad(Color.rgb(30,58,138),Color.rgb(76,29,149),60));
-LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(dp(72),dp(72));gp.gravity=Gravity.CENTER_HORIZONTAL;gp.setMargins(0,dp(20),0,dp(10));
+FrameLayout glow=boltView(88,28);
+LinearLayout.LayoutParams gp=new LinearLayout.LayoutParams(dp(88),dp(88));gp.gravity=Gravity.CENTER_HORIZONTAL;gp.setMargins(0,dp(20),0,dp(10));
 root.addView(glow,gp);
 TextView sub=text("Connect two devices at lightning speed",13,Color.GRAY,false);sub.setGravity(Gravity.CENTER);sub.setPadding(0,0,0,dp(10));root.addView(sub);
 LinearLayout create=connectCard("⚡＋","Create Lightning","Receive files on this phone",Color.rgb(37,99,235),Color.rgb(124,58,237));
@@ -174,7 +192,7 @@ join.setOnClickListener(v->sendScreen());}
 LinearLayout stat(String a,String b){LinearLayout l=new LinearLayout(this);l.setOrientation(LinearLayout.VERTICAL);
 TextView x=text(a,15,Color.BLACK,true);x.setGravity(Gravity.CENTER);l.addView(x);
 TextView y=text(b,11,Color.GRAY,false);y.setGravity(Gravity.CENTER);l.addView(y);return l;}
-class TransferUi{TextView pct,done,speed,time,files,status;ProgressBar bar;Button bolt,cancel;}
+class TransferUi{TextView pct,done,speed,time,files,status;ProgressBar bar;FrameLayout bolt;Button cancel;}
 TransferUi transferUi(String title,String who,String first,long total,int count){
 root.removeAllViews();root.setPadding(dp(18),dp(20),dp(18),dp(14));
 LinearLayout top=new LinearLayout(this);top.setGravity(Gravity.CENTER_VERTICAL);
@@ -210,14 +228,11 @@ stats.addView(s1,new LinearLayout.LayoutParams(0,-2,1f));stats.addView(s2,new Li
 root.addView(stats);u.speed=(TextView)s1.getChildAt(0);u.time=(TextView)s2.getChildAt(0);u.files=(TextView)s3.getChildAt(0);
 u.status=text("Waiting...",12,Color.GRAY,false);u.status.setGravity(Gravity.CENTER);u.status.setPadding(0,dp(8),0,0);root.addView(u.status);
 root.addView(new View(this),new LinearLayout.LayoutParams(-1,0,1f));
-u.bolt=new Button(this);u.bolt.setText("⚡");u.bolt.setTextSize(38);u.bolt.setTextColor(Color.rgb(250,204,21));
-u.bolt.setBackground(grad(Color.rgb(30,58,138),Color.rgb(76,29,149),60));
-LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(104),dp(104));bp.gravity=Gravity.CENTER_HORIZONTAL;root.addView(u.bolt,bp);
+u.bolt=boltView(120,38);
+LinearLayout.LayoutParams bp=new LinearLayout.LayoutParams(dp(120),dp(120));bp.gravity=Gravity.CENTER_HORIZONTAL;root.addView(u.bolt,bp);
 u.cancel=new Button(this);u.cancel.setText("✕  Cancel Transfer");u.cancel.setTextColor(Color.rgb(220,38,38));u.cancel.setTextSize(15);
 GradientDrawable cg=box(Color.WHITE,24);cg.setStroke(dp(1),Color.rgb(252,165,165));u.cancel.setBackground(cg);
 LinearLayout.LayoutParams cap=new LinearLayout.LayoutParams(-1,dp(52));cap.setMargins(dp(30),dp(18),dp(30),0);root.addView(u.cancel,cap);
-RotateAnimation spin=new RotateAnimation(0,360,Animation.RELATIVE_TO_SELF,0.5f,Animation.RELATIVE_TO_SELF,0.5f);
-spin.setDuration(1400);spin.setRepeatCount(Animation.INFINITE);spin.setInterpolator(new LinearInterpolator());u.bolt.startAnimation(spin);
 u.cancel.setOnClickListener(v->{stop=true;showHome();});return u;}
 void progress(TransferUi u,long done,long total,int fileNo,int count,long start){
 int p=total>0?(int)(done*100/total):0;double sec=Math.max(0.1,(System.currentTimeMillis()-start)/1000.0);
@@ -238,7 +253,7 @@ byte[] buf=new byte[65536];long left=size;
 while(left>0&&!stop){int n=in.read(buf,0,(int)Math.min(buf.length,left));if(n<0)break;out.write(buf,0,n);left-=n;done+=n;progress(u,done,total,f,count,start);}
 out.close();}
 s.close();ss.close();
-runOnUiThread(()->{u.bolt.clearAnimation();u.status.setText("Done ✓  Files FlashSender folder me hain");u.cancel.setText("Back to Home");});
+runOnUiThread(()->{u.status.setText("Done ✓  Files FlashSender folder me hain");u.cancel.setText("Back to Home");});
 }catch(Exception e){toast("Connection nahi bana: "+e.getMessage());}}).start();}
 void sendScreen(){root.removeAllViews();root.setPadding(dp(20),dp(24),dp(20),dp(16));
 TextView back=text("←  Join Lightning",22,Color.BLACK,true);back.setOnClickListener(v->showConnect());root.addView(back);
@@ -268,7 +283,7 @@ for(Uri uri:picked){f++;long size=uriSize(uri);out.writeUTF(uriName(uri));out.wr
 InputStream in=getContentResolver().openInputStream(uri);byte[] buf=new byte[65536];int n;
 while(in!=null&&(n=in.read(buf))>0&&!stop){out.write(buf,0,n);done+=n;progress(u,done,tot,f,cnt,start);}if(in!=null)in.close();}
 out.flush();sock.close();
-runOnUiThread(()->{u.bolt.clearAnimation();u.status.setText("Done ✓");u.cancel.setText("Back to Home");});
+runOnUiThread(()->{u.status.setText("Done ✓");u.cancel.setText("Back to Home");});
 }catch(Exception e){toast("Connection nahi bana. Dono phone aik Wi-Fi par rakho.");}}).start();});}
 public void onBackPressed(){stop=true;showHome();}
 }
