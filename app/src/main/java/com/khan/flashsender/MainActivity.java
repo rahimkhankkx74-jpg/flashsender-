@@ -257,9 +257,7 @@ Button go=new Button(this);go.setText("⚡  Connect & Send");go.setTextColor(Col
 go.setBackground(grad(Color.rgb(37,99,235),Color.rgb(124,58,237),16));
 LinearLayout.LayoutParams gop=new LinearLayout.LayoutParams(-1,dp(56));gop.setMargins(0,dp(16),0,0);root.addView(go,gop);
 go.setOnClickListener(v->startSend(ip.getText().toString().trim()));}
-void startSend(String host){int cnt=sel.size()+picked.size();long tot=selSize();
-for(Uri u:picked)tot+=uriSize(u);if(cnt==0){toast("Pehle app ya file select karo");return;}
-stop=false;TransferUi u=transferUi("Sending",tot,cnt);
+void startSend(String host){final int cnt=sel.size()+picked.size();final long tot=selSize();if(cnt==0){toast("Select something first");return;}stop=false;TransferUi u=transferUi("Sending",tot,cnt);
 new Thread(()->{try{Socket sock=new Socket(host,8888);sock.setTcpNoDelay(true);
 DataOutputStream out=new DataOutputStream(new BufferedOutputStream(sock.getOutputStream(),262144));
 out.writeInt(cnt);out.writeLong(tot);long done=0;long start=System.currentTimeMillis();long last=0;
