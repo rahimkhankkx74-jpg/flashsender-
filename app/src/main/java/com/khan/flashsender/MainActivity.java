@@ -11,7 +11,7 @@ import android.provider.OpenableColumns;
 import android.view.*;
 import android.widget.*;
 import com.google.zxing.*;
-import com.google.zxing.integration.android.*;
+import com.google.zxing.integration.android.*;import com.google.zxing.*;import com.google.zxing.common.BitMatrix;
 import java.io.*;
 import java.net.*;
 import java.util.*;
