@@ -2,14 +2,13 @@ package com.khan.flashsender;
 import android.Manifest;
 import android.app.Activity;
 import android.content.*;
-import android.content.pm.PackageManager;
+import android.database.Cursor;
 import android.graphics.Color;
 import android.graphics.drawable.GradientDrawable;
 import android.net.Uri;
 import android.net.wifi.p2p.*;
 import android.os.*;
 import android.provider.OpenableColumns;
-import android.database.Cursor;
 import android.view.Gravity;
 import android.widget.*;
 import java.io.*;
@@ -90,10 +89,11 @@ public class MainActivity extends Activity {
                     mgr.requestPeers(ch,peers->{
                         list.removeAllViews();
                         for(WifiP2pDevice d:peers.getDeviceList()){
+                            final WifiP2pDevice dev=d;
                             Button btn=new Button(MainActivity.this);
-                            btn.setText("●  "+d.deviceName+"\nTap karo, connect ho jayega");
+                            btn.setText("●  "+dev.deviceName+"\nTap karo, connect ho jayega");
                             btn.setTextSize(18);
-                            btn.setOnClickListener(v->connectTo(d));
+                            btn.setOnClickListener(v->connectTo(dev));
                             list.addView(btn,new LinearLayout.LayoutParams(-1,180));
                         }
                         if(peers.getDeviceList().isEmpty())
@@ -131,7 +131,7 @@ public class MainActivity extends Activity {
                 while(true){
                     Socket s=ss.accept();
                     DataInputStream in=new DataInputStream(new BufferedInputStream(s.getInputStream()));
-                    String name=in.readUTF(); long size=in.readLong();
+                    final String name=in.readUTF(); long size=in.readLong();
                     File dir=new File(Environment.getExternalStoragePublicDirectory(
                         Environment.DIRECTORY_DOWNLOADS),"FlashSender");
                     dir.mkdirs();
@@ -144,7 +144,7 @@ public class MainActivity extends Activity {
                     fos.close(); s.close();
                     runOnUiThread(()->status.setText("✅ File aa gayi!\nDownloads/FlashSender/"+name));
                 }
-            }catch(Exception e){
+            }catch(final Exception e){
                 runOnUiThread(()->status.setText("Lene me masla: "+e.getMessage()));
             }
         }).start();
@@ -152,7 +152,7 @@ public class MainActivity extends Activity {
     protected void onActivityResult(int req,int res,Intent data){
         super.onActivityResult(req,res,data);
         if(req!=7||res!=RESULT_OK||data==null)return;
-        Uri uri=data.getData();
+        final Uri uri=data.getData();
         if(isOwner){status.setText("Tum lene walay ho\nDusra phone file bhejega");return;}
         new Thread(()->{
             try{
@@ -165,15 +165,16 @@ public class MainActivity extends Activity {
                     if(si>=0)size=cur.getLong(si);
                     cur.close();
                 }
+                final String fname=name;
                 Socket s=new Socket(peerIp,8988);
                 DataOutputStream out=new DataOutputStream(new BufferedOutputStream(s.getOutputStream()));
-                out.writeUTF(name); out.writeLong(size);
+                out.writeUTF(fname); out.writeLong(size);
                 InputStream in=getContentResolver().openInputStream(uri);
                 byte[] buf=new byte[65536]; int n;
                 while((n=in.read(buf))>0)out.write(buf,0,n);
                 out.flush(); s.close(); in.close();
-                runOnUiThread(()->status.setText("✅ File chali gayi!\n"+name));
-            }catch(Exception e){
+                runOnUiThread(()->status.setText("✅ File chali gayi!\n"+fname));
+            }catch(final Exception e){
                 runOnUiThread(()->status.setText("Bhejne me masla: "+e.getMessage()));
             }
         }).start();
